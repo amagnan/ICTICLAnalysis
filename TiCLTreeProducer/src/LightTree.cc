@@ -1,10 +1,14 @@
 #include "ICTICLAnalysis/TiCLTreeProducer/interface/LightTree.h"
 #include "SimDataFormats/CaloAnalysis/interface/SimClusterFwd.h"
 #include "SimDataFormats/CaloAnalysis/interface/SimCluster.h"
+#include "DataFormats/Math/interface/deltaR.h"
 
 LightTree::LightTree(){
   //limit triplets to EE only
   nL=28;
+  nIso = 6;
+  nDeltaR = 4;
+
 };
 LightTree::~LightTree(){
   lc_idx.clear();
@@ -90,6 +94,18 @@ void LightTree::makeTree(edm::Service<TFileService> & aFile,
   outputTree->Branch("ts_firstLayer", &ts_firstLayer);
   outputTree->Branch("ts_lastLayer", &ts_lastLayer);
   outputTree->Branch("ts_outInHopsPerformed", &ts_outInHopsPerformed);
+
+
+  for (unsigned iT(0); iT<nIso;++iT){
+    for (unsigned iR(0); iR<nDeltaR;++iR){
+      std::ostringstream label;
+      label << "ts_iso";
+      if (iT<3) label << "TS_"; 
+      else label << "All_";
+      label << "RH" << iT%3+1 << "_DR" << iR+1;
+      outputTree->Branch(label.str().c_str(), &ts_iso[iT][iR]);
+    }
+  }
   
   outputTree->Branch("nCP", &nCP, "nCP/I");
   outputTree->Branch("cp_nSC", &cp_nSC);
@@ -230,6 +246,11 @@ void LightTree::initialiseTreeVariables(const size_t irun,
   ts_ambg_proba.clear();
   ts_unkwn_proba.clear();
   ts_nLC.clear();
+  for (unsigned iT(0); iT<nIso;++iT){
+    for (unsigned iR(0); iR<nDeltaR;++iR){
+      ts_iso[iT][iR].clear();
+    }
+  }
   ts_firstLayer.clear();
   ts_lastLayer.clear();
   ts_outInHopsPerformed.clear();
@@ -388,10 +409,47 @@ void LightTree::fillSCinfo(const std::vector<simcluster> & simclusters){
   }
 }
 
+void LightTree::fillTracksterIsolation(const double & etaTS,
+				       const double & phiTS,
+				       const int & firstLayTS,
+				       const int & lastLayTS,
+				       const std::vector<layercluster> & alllcs
+				       ){
+  std::vector<std::vector<double> > iso;
+  for (unsigned iT(0); iT<nIso;++iT){
+    std::vector<double> tmp;
+    for (unsigned iR(0); iR<nDeltaR;++iR){
+      tmp.push_back(0);
+    }
+    iso.push_back(tmp);
+  }
+  double rcut[4] = {0.1,0.2,0.3,0.4};
+  for (auto const& lc : alllcs) {
+    double dr = deltaR(etaTS,phiTS,lc.seedEta_,lc.seedPhi_);
+    for (unsigned iR(0); iR<nDeltaR; ++iR){
+      //std::cout << rcut[iR] << " " << dr << " " << iso[0][iR] << std::endl;
+      if (dr>rcut[iR]) continue;
+      iso[3][iR] += lc.energy_;
+      if (!lc.isSi_ || (lc.isSi_ && lc.nrechits_>1)) iso[4][iR] += lc.energy_;
+      if (!lc.isSi_ || (lc.isSi_ && lc.nrechits_>2)) iso[5][iR] += lc.energy_;
+      if (!(lc.layer_>=firstLayTS && lc.layer_<=lastLayTS)) continue;
+      iso[0][iR] += lc.energy_;
+      if (!lc.isSi_ || (lc.isSi_ && lc.nrechits_>1)) iso[1][iR] += lc.energy_;
+      if (!lc.isSi_ || (lc.isSi_ && lc.nrechits_>2)) iso[2][iR] += lc.energy_;
+    }
+  }
+  for (unsigned iT(0); iT<nIso;++iT){
+    for (unsigned iR(0); iR<nDeltaR;++iR){
+      ts_iso[iT][iR].push_back(iso[iT][iR]);
+    }
+  }
+}
+
 void LightTree::fillTSinfo(const unsigned evtNum,
 			   const std::string iterName,
 			   const std::vector<ticl::Trackster> & tracksters,
 			   const unsigned nLayers,
+			   const std::vector<layercluster> & alllcs,
 			   const std::vector<std::vector<layercluster>> & lcsFromTrkster,
 			   const edm::Handle<reco::CaloClusterCollection> & layerClusterHandle,
 			   const hgcal::RecoToSimCollectionWithSimClusters & recSimColl,
@@ -457,6 +515,7 @@ void LightTree::fillTSinfo(const unsigned evtNum,
     ts_ambg_proba.push_back(tracksters[its].id_probability(ticl::Trackster::ParticleType::ambiguous));
     ts_unkwn_proba.push_back(tracksters[its].id_probability(ticl::Trackster::ParticleType::unknown));
     
+
     std::map<int,int>lMapLC;
     lMapLC.clear();
 
@@ -582,6 +641,19 @@ void LightTree::fillTSinfo(const unsigned evtNum,
     
     ts_firstLayer.push_back(firstLay);
     ts_lastLayer.push_back(lastLay);
+
+    if (lcsFromTrkster[its].size()!=0) {
+      fillTracksterIsolation(lcsFromTrkster[its][0].eta_,
+			     lcsFromTrkster[its][0].phi_,
+			     firstLay,lastLay,
+			     alllcs);
+    } else {
+      for (unsigned iT(0); iT<nIso;++iT){
+	for (unsigned iR(0); iR<nDeltaR;++iR){
+	  ts_iso[iT][iR].push_back(0);
+	}
+      }
+    }
 
     if (fabs(checkTSenergy-tracksters[its].raw_energy())>0.001){
       if (iterName != "Sim" || evtNum==1) {

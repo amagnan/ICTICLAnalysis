@@ -893,10 +893,10 @@ void TiCLTreeProducer::analyze(const edm::Event& iEvent, const edm::EventSetup& 
       lcsFromTrksters.push_back(lcsFromTrkster);
     }
     
-    if (iterTypeVec[iT]=="Sim") lighttreeVec[iT].fillTSinfo(ievent,iterTypeVec[iT],tracksters,nLayers,lcsFromTrksters,layerClusterHandle,recSimColl,newSimLCmult);
+    if (iterTypeVec[iT]=="Sim") lighttreeVec[iT].fillTSinfo(ievent,iterTypeVec[iT],tracksters,nLayers,alllcs,lcsFromTrksters,layerClusterHandle,recSimColl,newSimLCmult);
     else {
       std::vector<std::vector<double> > dummy;
-      lighttreeVec[iT].fillTSinfo(ievent,iterTypeVec[iT],tracksters,nLayers,lcsFromTrksters,layerClusterHandle,recSimColl,dummy);
+      lighttreeVec[iT].fillTSinfo(ievent,iterTypeVec[iT],tracksters,nLayers,alllcs,lcsFromTrksters,layerClusterHandle,recSimColl,dummy);
     }
     //if (itrksterMin_>=0 && fillTripletsInfo) fillDoubletsInfo(tracksters[itrksterMin_],lcs,lighttreeVec[iT]);
     

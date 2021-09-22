@@ -45,10 +45,18 @@ class LightTree {
 
   void fillSCinfo(const std::vector<simcluster> & simclusters);
 
+  void fillTracksterIsolation(const double & etaTS,
+			      const double & phiTS,
+			      const int & firstLayTS,
+			      const int & lastLayTS,
+			      const std::vector<layercluster> & alllcs
+			      );
+
   void fillTSinfo(const unsigned evtNum,
 		  const std::string iterName,
 		  const std::vector<ticl::Trackster> & tracksters,
 		  const unsigned nLayers,
+		  const std::vector<layercluster> & alllcs,
 		  const std::vector<std::vector<layercluster> > & lcsFromTrkster,
 		  const edm::Handle<reco::CaloClusterCollection> & layerClusterHandle,
 		  const hgcal::RecoToSimCollectionWithSimClusters & recSimColl,
@@ -104,6 +112,9 @@ class LightTree {
   std::vector<int> ts_firstLayer;
   std::vector<int> ts_lastLayer;
   std::vector<int> ts_outInHopsPerformed;
+  unsigned nIso;
+  unsigned nDeltaR;
+  std::vector<double> ts_iso[6][4];
 
   int nCP;
   std::vector<double> cp_missingEnergyFraction;
