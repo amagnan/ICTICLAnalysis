@@ -12,16 +12,16 @@ EOSDIRIN=/eos/cms/store/user/amagnan/HGCAL/TiCL/
 #EMonlyNew
 #EOSDIRIN=/eos/cms/store/user/amagnan/HGCAL/TiCL/EMonlyNewDef
 #GEOMDIR=D49_Dummy_new/
-GEOMDIR=D49_FineCalo/
-#GEOMDIR=D49_DefSC/
+#GEOMDIR=D49_FineCalo_AMiters/
+GEOMDIR=D49_DefSC/
 
 #DataType=ChargedPionsFromVtx #CloseByPhotons #CloseByPhotonsFromVtxWithPU
 #DataType=ChargedPionsFromVtxWithPU/FineCalo #CloseByPhotons #CloseByPhotonsFromVtxWithPU
-DataType=ChargedPionsFromVtx/FineCalo
-#ElectronsFromVtx #CloseByPhotonsFromVtx #CloseByPhotonsWithPU #CloseByPhotonsFromVtxWithPU
+#DataType=ChargedPionsFromVtx/FineCalo
+DataType=ElectronsFromVtx #CloseByPhotonsFromVtx #CloseByPhotonsWithPU #CloseByPhotonsFromVtxWithPU
 
-for PT in 50
-#for PT in 3 5 10 15 20 30 40 50 75 100 150 200;
+#for PT in 50
+for PT in 3 5 10 15 20 30 40 50 75 100 150 200;
 #for PT in 3 10 20 50 100 150 200;
 #for PT in 40 50 75 100 150 200;
 do
