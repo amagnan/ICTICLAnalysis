@@ -170,8 +170,8 @@ private:
   std::vector<edm::EDGetTokenT<std::vector<ticl::Trackster> > > trksterTokenVec_;
 
   edm::InputTag associatorLayerClusterSimCluster_;
-  edm::EDGetTokenT<hgcal::SimToRecoCollectionWithSimClusters> associatorMapSimToRecoToken_;
-  edm::EDGetTokenT<hgcal::RecoToSimCollectionWithSimClusters> associatorMapRecoToSimToken_;  
+  edm::EDGetTokenT<ticl::SimToRecoCollectionWithSimClusters> associatorMapSimToRecoToken_;
+  edm::EDGetTokenT<ticl::RecoToSimCollectionWithSimClusters> associatorMapRecoToSimToken_;  
 
   edm::EDGetTokenT<reco::CaloClusterCollection> hgcalLayerClustersToken_;
   edm::EDGetTokenT<edm::ValueMap<std::pair<float, float> > > hgcalLayerClusterTimeToken_;
@@ -257,8 +257,8 @@ TiCLTreeProducer::TiCLTreeProducer(const edm::ParameterSet& iConfig):
 //mipTrksterToken_(consumes<std::vector<ticl::Trackster>>(iConfig.getParameter<edm::InputTag>("mipTrkster"))),
 //mergeTrksterToken_(consumes<std::vector<ticl::Trackster>>(iConfig.getParameter<edm::InputTag>("mergeTrkster"))),
   associatorLayerClusterSimCluster_(iConfig.getUntrackedParameter<edm::InputTag>("layerClusterSimClusterAssociator")),
-  associatorMapSimToRecoToken_(consumes<hgcal::SimToRecoCollectionWithSimClusters>(associatorLayerClusterSimCluster_)),
-  associatorMapRecoToSimToken_(consumes<hgcal::RecoToSimCollectionWithSimClusters>(associatorLayerClusterSimCluster_)),
+  associatorMapSimToRecoToken_(consumes<ticl::SimToRecoCollectionWithSimClusters>(associatorLayerClusterSimCluster_)),
+  associatorMapRecoToSimToken_(consumes<ticl::RecoToSimCollectionWithSimClusters>(associatorLayerClusterSimCluster_)),
   hgcalLayerClustersToken_(consumes<reco::CaloClusterCollection>(iConfig.getParameter<edm::InputTag>("hgcalLayerClusters"))),
   hgcalLayerClusterTimeToken_(consumes<edm::ValueMap<std::pair<float, float>>>(iConfig.getParameter<edm::InputTag>("layerClusterTime"))),
   hgcalLayerClustersNEWToken_(consumes<reco::CaloClusterCollection>(iConfig.getParameter<edm::InputTag>("hgcalLayerClustersNEW"))),
@@ -717,14 +717,14 @@ void TiCLTreeProducer::analyze(const edm::Event& iEvent, const edm::EventSetup& 
 
   const auto& simClustersToRecoColl = iEvent.get(associatorMapSimToRecoToken_);
 
-  //edm::Handle<hgcal::SimToRecoCollectionWithSimClusters> simToRecoCollHandle;
+  //edm::Handle<ticl::SimToRecoCollectionWithSimClusters> simToRecoCollHandle;
   //iEvent.getByToken(associatorMapSimToRecoToken_, simToRecoCollHandle);
-  //const hgcal::SimToRecoCollectionWithSimClusters& simToRecoColl = *simToRecoCollHandle;
+  //const ticl::SimToRecoCollectionWithSimClusters& simToRecoColl = *simToRecoCollHandle;
   //auto simRecColl = *simToRecoCollHandle;
 
-  edm::Handle<hgcal::RecoToSimCollectionWithSimClusters> recoToSimCollHandle;
+  edm::Handle<ticl::RecoToSimCollectionWithSimClusters> recoToSimCollHandle;
   iEvent.getByToken(associatorMapRecoToSimToken_, recoToSimCollHandle);
-  //const hgcal::RecoToSimCollectionWithSimClusters& recoToSimColl = *recoToSimCollHandle;
+  //const ticl::RecoToSimCollectionWithSimClusters& recoToSimColl = *recoToSimCollHandle;
   auto recSimColl = *recoToSimCollHandle; 
 
   edm::Handle<reco::CaloClusterCollection> layerClusterOLDHandle;

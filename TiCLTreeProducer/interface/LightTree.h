@@ -59,7 +59,7 @@ class LightTree {
 		  const unsigned nLayers,
 		  const std::vector<std::vector<layercluster> > & lcsFromTrkster,
 		  const edm::Handle<reco::CaloClusterCollection> & layerClusterHandle,
-		  const hgcal::RecoToSimCollectionWithSimClusters & recSimColl,
+		  const ticl::RecoToSimCollectionWithSimClusters & recSimColl,
 		  const std::vector<std::vector<double> > & newSimLCmult
 		  );
 

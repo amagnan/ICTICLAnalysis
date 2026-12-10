@@ -32,7 +32,7 @@ from Configuration.Eras.Era_Phase2C17I13M9_cff import Phase2C17I13M9
 
 process = cms.Process("ticlTree",Phase2C17I13M9)
 
-process.load('Configuration.Geometry.GeometryExtended2026D98Reco_cff')
+process.load('Configuration.Geometry.GeometryExtended2026D110Reco_cff')
 
 process.load("SimGeneral.HepPDTESSource.pythiapdt_cfi")
 process.load('Configuration.StandardSequences.MagneticField_cff')
@@ -42,7 +42,7 @@ process.load('FWCore.MessageService.MessageLogger_cfi')
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 
 from Configuration.AlCa.GlobalTag import GlobalTag
-process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic_T25', '')
+process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic_T33', '')
 
 process.MessageLogger.cerr.FwkReport.reportEvery = 50
 
@@ -61,10 +61,10 @@ process.source = cms.Source(
 
 process.load('SimCalorimetry.HGCalSimProducers.hgcHitAssociation_cfi')
 process.load('SimCalorimetry.HGCalAssociatorProducers.LCToSCAssociation_cfi')
-process.load('RecoLocalCalo.HGCalRecProducers.hgcalRecHitMapProducer_cfi')
+process.load('RecoLocalCalo.HGCalRecProducers.recHitMapProducer_cfi')
 
 process.sim_task = cms.Task(
-    process.hgcalRecHitMapProducer,
+    process.recHitMapProducer,
     process.scAssocByEnergyScoreProducer,
     process.layerClusterSimClusterAssociation)
 
@@ -101,5 +101,5 @@ process.ticl_seq = cms.Sequence(
 )
 
 #process.p = cms.Path(process.ticl_seq*process.ticlTree*process.areaCheck)
-process.p = cms.Path(process.ticl_seq*process.ticlTree)
-#process.p = cms.Path(process.ticl_seq*process.areaCheck)
+#process.p = cms.Path(process.ticl_seq*process.ticlTree)
+process.p = cms.Path(process.ticl_seq*process.areaCheck)
